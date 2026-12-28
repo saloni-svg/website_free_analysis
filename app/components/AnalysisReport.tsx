@@ -74,10 +74,10 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
         </aside>
 
         <div className="an-body">
-          {(d.pageStats || d.bots) && (
+          {(d.pageStats || d.rankings !== undefined) && (
             <div className="an-two">
               {d.pageStats && <PagesChecked stats={d.pageStats} total={d.pagesChecked} />}
-              {d.bots && <BotAccess bots={d.bots} llmsTxt={d.llmsTxt ?? null} />}
+              {d.rankings !== undefined && <KeywordRankings rankings={d.rankings} />}
             </div>
           )}
 
@@ -187,18 +187,35 @@ function PagesChecked({ stats, total }: { stats: NonNullable<AnalysisData["pageS
   );
 }
 
-// Which AI and search crawlers robots.txt lets in, and whether llms.txt exists.
-function BotAccess({ bots, llmsTxt }: { bots: NonNullable<AnalysisData["bots"]>; llmsTxt: boolean | null }) {
-  const blocked = bots.filter((b) => b.blocked).length;
+// Where the site shows up on Google for its keywords (from RyzeIQ: Position tracking, Google data or a saved report).
+const SOURCE_NOTE: Record<NonNullable<AnalysisData["rankings"]>["source"], string> = {
+  tracking: "From our daily rank tracking. Change is over the last month.",
+  google: "Keywords your site shows up for on Google.",
+  saved: "Keywords your site shows up for on Google.",
+};
+function KeywordRankings({ rankings }: { rankings: AnalysisData["rankings"] }) {
+  const rows = rankings?.rows ?? [];
+  const ranked = rows.filter((r) => r.position !== null).length;
   return (
-    <section className="an-card an-bots">
-      <div><h2>Can AI and Google read your site?</h2><p className="an-muted">{blocked ? `${blocked} of ${bots.length} crawlers are blocked in your robots.txt.` : "Your robots.txt lets every AI and search crawler in."}</p></div>
-      <ul className="an-botlist">
-        {bots.map((b) => (
-          <li key={b.name}><span>{b.label} <span className="an-muted">({b.name})</span></span><span className={b.blocked ? "an-chip is-bad" : "an-chip is-ok"}>{b.blocked ? "✕ Blocked" : "✓ Allowed"}</span></li>
-        ))}
-        {llmsTxt !== null && <li><span>llms.txt <span className="an-muted">(a summary of your site for AI)</span></span><span className={llmsTxt ? "an-chip is-ok" : "an-chip is-warn"}>{llmsTxt ? "✓ Found" : "Not found"}</span></li>}
-      </ul>
+    <section className="an-card an-ranks">
+      <div>
+        <h2>Keyword rankings</h2>
+        <p className="an-muted">{!rows.length ? "We couldn’t find Google rankings for your site yet." : `${ranked} of these ${rows.length} keywords are in Google’s top 100.`}</p>
+      </div>
+      {rows.length > 0 && (
+        <ul className="an-botlist an-ranklist">
+          {rows.map((r) => (
+            <li key={r.keyword}>
+              <span className="an-rank-kw">{r.keyword}{r.volume ? <span className="an-muted"> · {fmt(r.volume)}/mo</span> : null}</span>
+              <span className="an-rank-pos">
+                {r.change ? <span className={r.change > 0 ? "an-rank-up" : "an-rank-down"} aria-label={`${r.change > 0 ? "up" : "down"} ${Math.abs(r.change)} places`}>{r.change > 0 ? "▲" : "▼"}{Math.abs(r.change)}</span> : null}
+                {r.position !== null ? <span className={r.position <= 10 ? "an-chip is-ok" : "an-chip is-warn"}>#{r.position}</span> : <span className="an-chip is-bad">Not in top 100</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {rows.length > 0 && rankings && <p className="an-muted an-ranknote">{SOURCE_NOTE[rankings.source]}</p>}
     </section>
   );
 }

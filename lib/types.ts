@@ -5,7 +5,10 @@ export type AnalysisIssue = { code: string; title: string; text: string; severit
 export type QuickWin = { url: string; keyword: string; position: number; volume: number; tip: string };
 export type Gap = { keyword: string; volume: number; competitor: string; position: number };
 export type TrackKeyword = { keyword: string; volume: number; difficulty: number | null; position: number | null };
+export type RankingRow = { keyword: string; position: number | null; volume: number | null; url: string | null; change: number | null };
+export type Rankings = { source: "tracking" | "google" | "saved"; rows: RankingRow[] };
 export type AnalysisData = {
+  version?: number;
   domain: string; country: string; createdAt: string;
   business: { name: string; type: string; about: string[]; customers: string; strengths: string } | null;
   score: number | null; pagesChecked: number; issues: AnalysisIssue[];
@@ -14,6 +17,7 @@ export type AnalysisData = {
   pageStats?: { healthy: number; issues: number; broken: number; redirected: number; blocked: number };
   bots?: { name: string; label: string; blocked: boolean }[];
   llmsTxt?: boolean | null;
+  rankings?: Rankings | null;
   mobile: { lcp: number | null; pass: boolean } | null;
   organic: { traffic: number; keywords: number; positions: { label: string; count: number }[] } | null;
   quickWins: QuickWin[]; gaps: Gap[]; competitors: string[]; keywords: TrackKeyword[];
