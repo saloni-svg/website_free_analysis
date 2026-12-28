@@ -25,17 +25,18 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
     : tab === "gaps" ? d.gaps.map((g) => ({ tag: "Missing", tone: "medium", text: <>{g.competitor} is #{g.position} for <strong>“{g.keyword}”</strong> ({fmt(g.volume)} searches a month). You don’t rank for it yet.</> }))
     : d.issues.map((i) => ({ tag: i.severity === "high" ? "High" : i.severity === "medium" ? "Medium" : "Low", tone: i.severity === "high" ? "high" : i.severity === "medium" ? "medium" : "info", text: <><strong>{i.title}.</strong> {i.text} <span className="an-muted">Fix: {i.fix}</span></> }));
   const total = tabs.find((t) => t.key === tab)!.total;
+  const tiles = 3 + (d.aiHealth != null ? 1 : 0) + (d.organic ? 2 : d.rankings?.rows.length ? 1 : 0);
   const max = Math.max(1, ...(d.organic?.positions.map((p) => p.count) ?? [1]));
 
   return (
-    <main className="an-wrap an-main">
+    <main className="an-wrap an-main an-doc">
       <section className="an-hero">
         <span className="an-eyebrow">Website analysis</span>
         <h1>{d.domain}</h1>
         <p>{name ? `Prepared for ${name}. ` : ""}How the site shows up on Google and in AI answers, and what to fix first.</p>
       </section>
 
-      <section className="an-stats">
+      <section className="an-stats" style={{ ["--tiles" as string]: tiles }}>
         <div className="an-card an-score">
           <div><span className="an-label">SEO health score</span><span className="an-big">{d.score ?? "–"}</span><span className="an-small">{d.score != null ? `out of 100 · ${band(d.score)}` : "couldn’t check"}</span></div>
           {d.score != null && (
@@ -54,36 +55,44 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
             </svg>
           </div>
         )}
-        <div className="an-card"><span className="an-label">Organic traffic / month</span><span className="an-big">{d.organic ? fmt(d.organic.traffic) : "–"}</span><span className="an-small">estimated visits from Google</span></div>
-        <div className="an-card"><span className="an-label">Keywords ranking</span><span className="an-big">{d.organic ? fmt(d.organic.keywords) : "–"}</span><span className="an-small">in Google’s top 100</span></div>
+        {d.organic ? (
+          <>
+            <div className="an-card"><span className="an-label">Organic traffic / month</span><span className="an-big">{fmt(d.organic.traffic)}</span><span className="an-small">estimated visits from Google</span></div>
+            <div className="an-card"><span className="an-label">Keywords ranking</span><span className="an-big">{fmt(d.organic.keywords)}</span><span className="an-small">in Google’s top 100</span></div>
+          </>
+        ) : d.rankings?.rows.length ? (
+          <div className="an-card"><span className="an-label">Keywords on page 1</span><span className="an-big">{d.rankings.rows.filter((r) => r.position !== null && r.position <= 10).length}</span><span className="an-small">of {d.rankings.rows.length} keywords checked</span></div>
+        ) : null}
         <div className="an-card"><span className="an-label">SEO issues found</span><span className="an-big">{issues.length}</span><span className="an-small">{d.counts ? `${fmt(d.counts.errors)} errors · ${fmt(d.counts.warnings)} warnings · ${fmt(d.counts.notices)} notices` : `${counts.high} high · ${counts.medium} medium · ${counts.low} low`}</span></div>
         <div className="an-card"><span className="an-label">AI visibility</span><span className="an-big">{d.ai ? `${d.ai.share}%` : "–"}</span><span className="an-small">{d.ai ? `named in ${d.ai.mentions} of ${d.ai.answers} AI answers` : "couldn’t check"}</span></div>
       </section>
 
-      <div className="an-cols">
-        <aside className="an-side">
-          {d.business ? (
-            <>
-              <div className="an-card"><span className="an-label">Business</span><strong className="an-name">{d.business.name}</strong><span className="an-muted">{d.business.type}</span></div>
-              <div className="an-card"><strong>About the business</strong><ul>{d.business.about.map((a) => <li key={a}>{a}</li>)}</ul></div>
-              <div className="an-card"><strong>Target customers</strong><p>{d.business.customers}</p></div>
-              <div className="an-card"><strong>Strengths</strong><p>{d.business.strengths}</p></div>
-              <p className="an-note">Summary written by AI from the website’s own pages.</p>
-            </>
-          ) : <div className="an-card"><strong>About the business</strong><p className="an-muted">We couldn’t read enough of the website to describe the business.</p></div>}
-        </aside>
-
-        <div className="an-body">
-          {(d.pageStats || d.rankings !== undefined) && (
-            <div className="an-two">
-              {d.pageStats && <PagesChecked stats={d.pageStats} total={d.pagesChecked} />}
-              {d.rankings !== undefined && <KeywordRankings rankings={d.rankings} />}
+      <section className="an-sec">
+        <h2 className="an-h">Business overview</h2>
+        {d.business ? (
+          <div className="an-card an-biz">
+            <div className="an-biz-head"><strong className="an-name">{d.business.name}</strong><span className="an-muted">{d.business.type}</span></div>
+            <div className="an-biz-grid">
+              <div><strong>About the business</strong><ul>{d.business.about.map((x) => <li key={x}>{x}</li>)}</ul></div>
+              <div className="an-biz-side">
+                <div><strong>Target customers</strong><p>{d.business.customers}</p></div>
+                <div><strong>Strengths</strong><p>{d.business.strengths}</p></div>
+              </div>
             </div>
-          )}
+            <p className="an-note">Summary written by AI from the website’s own pages.</p>
+          </div>
+        ) : <div className="an-card"><p className="an-muted">We couldn’t read enough of the website to describe the business.</p></div>}
+      </section>
 
+      {d.rankings !== undefined && <KeywordRankings rankings={d.rankings} />}
+
+      {(d.pageStats || d.organic) && (
+        <section className="an-sec">
+          <h2 className="an-h">Site health</h2>
+          {d.pageStats && <PagesChecked stats={d.pageStats} total={d.pagesChecked} />}
           {d.organic && (
-            <section className="an-card an-chart">
-              <div><h2>Where your keywords rank today</h2><p className="an-muted">Number of keywords in each Google position range</p></div>
+            <div className="an-card an-chart">
+              <div><strong>Where your keywords rank today</strong><p className="an-muted">Number of keywords in each Google position range</p></div>
               <div className="an-bars">
                 {d.organic.positions.map((p) => (
                   <div key={p.label} className="an-bar-col">
@@ -94,64 +103,67 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
               </div>
               <div className="an-bar-labels">{d.organic.positions.map((p) => <span key={p.label}>{p.label}</span>)}</div>
               {d.organic.positions[2].count > 0 && <p className="an-tip">{fmt(d.organic.positions[2].count)} keywords sit on pages 2–5. Moving them to page 1 is the fastest way to more traffic.</p>}
-            </section>
-          )}
-
-          <section className="an-sec">
-            <h2>Next actions for your website</h2>
-            <div className="an-tabs" role="tablist">
-              {tabs.map((t) => (
-                <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={tab === t.key ? "is-on" : ""} onClick={() => setTab(t.key)}>{t.label} ({t.total})</button>
-              ))}
             </div>
-            <div className="an-card an-list">
-              {rows.length === 0 && <p className="an-row an-muted">Nothing found here.</p>}
-              {rows.slice(0, SHOWN).map((r, i) => (
-                <div key={i} className="an-row"><span className={`an-tag is-${r.tone}`}>{r.tag}</span><span>{r.text}</span></div>
-              ))}
-              {total > SHOWN && (
-                <div className="an-row an-more"><span className="an-muted">Showing {SHOWN} of {total}. Your full action plan comes with a free call.</span><a href={cta}>See the full list →</a></div>
-              )}
-            </div>
-          </section>
-
-          {d.keywords.length > 0 && (
-            <section className="an-sec">
-              <h2>Top keywords to track</h2>
-              <div className="an-table-box">
-                <table className="an-table">
-                  <thead><tr><th scope="col" style={{ width: "46%" }}>Keyword</th><th scope="col" style={{ width: "18%" }} className="r">Your position</th><th scope="col" style={{ width: "18%" }} className="r">Searches / month</th><th scope="col" style={{ width: "18%" }} className="r">Difficulty</th></tr></thead>
-                  <tbody>
-                    {d.keywords.map((k) => (
-                      <tr key={k.keyword}><td>{k.keyword}</td><td className="r">{k.position ? `#${k.position}` : <span className="an-muted">Not ranking</span>}</td><td className="r">{fmt(k.volume)}</td><td className="r">{diffLabel(k.difficulty)}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
           )}
+        </section>
+      )}
 
-          {d.ai && (
-            <section className="an-card an-ai">
-              <div><h2>Visibility in AI answers</h2><p className="an-muted">We asked {d.ai.platforms.join(", ")} {d.ai.asked} questions your customers might ask. Share of answers that name each business:</p></div>
-              <div className="an-ai-rows">
-                {d.ai.brands.map((b) => (
-                  <div key={b.name} className="an-ai-row">
-                    <span className={b.you ? "an-you" : ""}>{b.name}</span>
-                    <div className="an-track"><div className={b.you ? "an-fill is-you" : "an-fill"} style={{ width: `${b.share}%` }} /></div>
-                    <span className="an-pct">{b.share}%</span>
-                  </div>
-                ))}
-              </div>
-              <div className="an-lock">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5668" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                <span>See which questions you’re missing from, and what each AI says about you, on a free call.</span>
-                <a href={cta}>Unlock</a>
-              </div>
-            </section>
+      <section className="an-sec">
+        <h2 className="an-h">Next actions for your website</h2>
+        <div className="an-tabs" role="tablist">
+          {tabs.map((t) => (
+            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={tab === t.key ? "is-on" : ""} onClick={() => setTab(t.key)}>{t.label} ({t.total})</button>
+          ))}
+        </div>
+        <div className="an-card an-list">
+          {rows.length === 0 && <p className="an-row an-muted">Nothing found here.</p>}
+          {rows.slice(0, SHOWN).map((r, i) => (
+            <div key={i} className="an-row"><span className={`an-tag is-${r.tone}`}>{r.tag}</span><span>{r.text}</span></div>
+          ))}
+          {total > SHOWN && (
+            <div className="an-row an-more"><span className="an-muted">Showing {SHOWN} of {total}. Your full action plan comes with a free call.</span><a href={cta}>See the full list →</a></div>
           )}
         </div>
-      </div>
+      </section>
+
+      {d.keywords.length > 0 && (
+        <section className="an-sec">
+          <h2 className="an-h">Top keywords to track</h2>
+          <div className="an-table-box">
+            <table className="an-table">
+              <thead><tr><th scope="col" style={{ width: "46%" }}>Keyword</th><th scope="col" style={{ width: "18%" }} className="r">Your position</th><th scope="col" style={{ width: "18%" }} className="r">Searches / month</th><th scope="col" style={{ width: "18%" }} className="r">Difficulty</th></tr></thead>
+              <tbody>
+                {d.keywords.map((k) => (
+                  <tr key={k.keyword}><td>{k.keyword}</td><td className="r">{k.position ? `#${k.position}` : <span className="an-muted">Not ranking</span>}</td><td className="r">{fmt(k.volume)}</td><td className="r">{diffLabel(k.difficulty)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {d.ai && (
+        <section className="an-sec">
+          <h2 className="an-h">Visibility in AI answers</h2>
+          <div className="an-card an-ai">
+            <p className="an-muted">We asked {d.ai.platforms.join(", ")} {d.ai.asked} questions your customers might ask. Share of answers that name each business:</p>
+            <div className="an-ai-rows">
+              {d.ai.brands.map((b) => (
+                <div key={b.name} className="an-ai-row">
+                  <span className={b.you ? "an-you" : ""}>{b.name}</span>
+                  <div className="an-track"><div className={b.you ? "an-fill is-you" : "an-fill"} style={{ width: `${b.share}%` }} /></div>
+                  <span className="an-pct">{b.share}%</span>
+                </div>
+              ))}
+            </div>
+            <div className="an-lock">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5668" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+              <span>See which questions you’re missing from, and what each AI says about you, on a free call.</span>
+              <a href={cta}>Unlock</a>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="an-cta">
         <div><h2>Want us to fix these for you?</h2><p>Book a free 30-minute call. We’ll walk through this report and give you a 90-day plan for Google and AI search.</p></div>
@@ -173,8 +185,8 @@ const STATES = [
 function PagesChecked({ stats, total }: { stats: NonNullable<AnalysisData["pageStats"]>; total: number }) {
   const sum = Math.max(1, STATES.reduce((t, x) => t + stats[x.key], 0));
   return (
-    <section className="an-card an-pages">
-      <div><h2>Pages checked</h2><p className="an-muted">We checked {total} pages of your site, starting from the home page.</p></div>
+    <div className="an-card an-pages">
+      <div><strong>Pages checked</strong><p className="an-muted">We checked {total} pages of your site, starting from the home page.</p></div>
       <div className="an-stack" role="img" aria-label={STATES.map((x) => `${x.label}: ${stats[x.key]}`).join(", ")}>
         {STATES.filter((x) => stats[x.key] > 0).map((x) => <span key={x.key} title={`${x.label}: ${stats[x.key]}`} style={{ width: `${(stats[x.key] / sum) * 100}%`, background: x.color }} />)}
       </div>
@@ -183,7 +195,7 @@ function PagesChecked({ stats, total }: { stats: NonNullable<AnalysisData["pageS
           <li key={x.key}><span className="an-dot" style={{ background: x.color }} aria-hidden="true" />{x.label}<strong>{stats[x.key]}</strong></li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
 
@@ -197,25 +209,29 @@ function KeywordRankings({ rankings }: { rankings: AnalysisData["rankings"] }) {
   const rows = rankings?.rows ?? [];
   const ranked = rows.filter((r) => r.position !== null).length;
   return (
-    <section className="an-card an-ranks">
-      <div>
-        <h2>Keyword rankings</h2>
-        <p className="an-muted">{!rows.length ? "We couldn’t find Google rankings for your site yet." : `${ranked} of these ${rows.length} keywords are in Google’s top 100.`}</p>
-      </div>
-      {rows.length > 0 && (
-        <ul className="an-botlist an-ranklist">
-          {rows.map((r) => (
-            <li key={r.keyword}>
-              <span className="an-rank-kw">{r.keyword}{r.volume ? <span className="an-muted"> · {fmt(r.volume)}/mo</span> : null}</span>
-              <span className="an-rank-pos">
-                {r.change ? <span className={r.change > 0 ? "an-rank-up" : "an-rank-down"} aria-label={`${r.change > 0 ? "up" : "down"} ${Math.abs(r.change)} places`}>{r.change > 0 ? "▲" : "▼"}{Math.abs(r.change)}</span> : null}
-                {r.position !== null ? <span className={r.position <= 10 ? "an-chip is-ok" : "an-chip is-warn"}>#{r.position}</span> : <span className="an-chip is-bad">Not in top 100</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+    <section className="an-sec">
+      <h2 className="an-h">Keyword rankings</h2>
+      {!rows.length ? <div className="an-card"><p className="an-muted">We couldn’t find Google rankings for your site yet.</p></div> : (
+        <>
+          <p className="an-muted an-lead">{ranked} of these {rows.length} keywords are in Google’s top 100. {rankings && SOURCE_NOTE[rankings.source]}</p>
+          <div className="an-table-box">
+            <table className="an-table">
+              <thead><tr><th scope="col">Keyword</th><th scope="col">Ranking page</th><th scope="col" className="r">Searches / month</th>{rankings?.source === "tracking" && <th scope="col" className="r">Change</th>}<th scope="col" className="r">Position</th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.keyword}>
+                    <td>{r.keyword}</td>
+                    <td className="an-url">{r.url ? <a href={r.url} target="_blank" rel="noreferrer nofollow">{pathOf(r.url)}</a> : <span className="an-muted">–</span>}</td>
+                    <td className="r">{r.volume ? fmt(r.volume) : <span className="an-muted">–</span>}</td>
+                    {rankings?.source === "tracking" && <td className="r">{r.change ? <span className={r.change > 0 ? "an-rank-up" : "an-rank-down"} aria-label={`${r.change > 0 ? "up" : "down"} ${Math.abs(r.change)} places`}>{r.change > 0 ? "▲" : "▼"} {Math.abs(r.change)}</span> : <span className="an-muted">–</span>}</td>}
+                    <td className="r">{r.position !== null ? <span className={r.position <= 10 ? "an-chip is-ok" : "an-chip is-warn"}>#{r.position}</span> : <span className="an-chip is-bad">Not in top 100</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
-      {rows.length > 0 && rankings && <p className="an-muted an-ranknote">{SOURCE_NOTE[rankings.source]}</p>}
     </section>
   );
 }

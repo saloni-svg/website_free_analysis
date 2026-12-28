@@ -103,3 +103,22 @@
 .an-rank-up{color:#15803D;font-size:12px;font-weight:600}
 .an-rank-down{color:#B91C1C;font-size:12px;font-weight:600}
 .an-ranknote{font-size:12px;margin:8px 0 0}
+/* One-column report layout with numbered sections */
+.an-doc{counter-reset:sec}
+.an-stats{grid-template-columns:repeat(var(--tiles,6),minmax(0,1fr))}
+@media (max-width:1000px){.an-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.an-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.an-h{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:2px solid #E1E6EE}
+.an-h::before{counter-increment:sec;content:counter(sec);display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#0E1B2C;color:#fff;font-size:14px;flex:none}
+.an-lead{margin:0;font-size:14px}
+.an-biz{gap:14px}
+.an-biz-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;padding-bottom:12px;border-bottom:1px solid #EEF1F5}
+.an-biz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.an-biz-grid strong{display:block;margin-bottom:6px}
+.an-biz-side{display:flex;flex-direction:column;gap:16px}
+.an-pages .an-legend{flex-direction:row;flex-wrap:wrap;gap:8px 28px}
+.an-pages .an-legend strong{margin-left:4px}
+.an-url{max-width:260px;overflow-wrap:anywhere;font-size:13px}
+.an-table td{vertical-align:middle}
+.an-table .an-chip{display:inline-block}
+@media print{.an-sec,.an-card{break-inside:avoid}}
