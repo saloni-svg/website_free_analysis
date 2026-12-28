@@ -14,7 +14,8 @@ export async function POST(req: Request) {
   if (!domain) return NextResponse.json({ error: "Enter your website." }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   if (!name) return NextResponse.json({ error: "Enter your name." }, { status: 400 });
-  if (phone.replace(/\D/g, "").length < 6) return NextResponse.json({ error: "Enter your phone number." }, { status: 400 });
+  // The form checks the number for its country; here only that it's a real-looking international number.
+  if (!/^\+\d{1,4} \d{6,13}$/.test(phone)) return NextResponse.json({ error: "Enter a valid phone number." }, { status: 400 });
   if (!budget) return NextResponse.json({ error: "Choose your monthly marketing budget." }, { status: 400 });
   if (!b.consent) return NextResponse.json({ error: "Tick the box so we can email you the report." }, { status: 400 });
   try {

@@ -45,9 +45,18 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
             </svg>
           )}
         </div>
+        {d.aiHealth != null && (
+          <div className="an-card an-score">
+            <div><span className="an-label">AI search health</span><span className="an-big">{d.aiHealth}</span><span className="an-small">can AI read your pages · {band(d.aiHealth)}</span></div>
+            <svg width="96" height="56" viewBox="0 0 96 56" role="img" aria-label={`AI search health ${d.aiHealth} of 100`}>
+              <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#E6EAF2" strokeWidth="10" strokeLinecap="round" />
+              <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#F26B1D" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(d.aiHealth / 100) * 125.7} 126`} />
+            </svg>
+          </div>
+        )}
         <div className="an-card"><span className="an-label">Organic traffic / month</span><span className="an-big">{d.organic ? fmt(d.organic.traffic) : "–"}</span><span className="an-small">estimated visits from Google</span></div>
         <div className="an-card"><span className="an-label">Keywords ranking</span><span className="an-big">{d.organic ? fmt(d.organic.keywords) : "–"}</span><span className="an-small">in Google’s top 100</span></div>
-        <div className="an-card"><span className="an-label">SEO issues found</span><span className="an-big">{issues.length}</span><span className="an-small">{counts.high} high · {counts.medium} medium · {counts.low} low</span></div>
+        <div className="an-card"><span className="an-label">SEO issues found</span><span className="an-big">{issues.length}</span><span className="an-small">{d.counts ? `${fmt(d.counts.errors)} errors · ${fmt(d.counts.warnings)} warnings · ${fmt(d.counts.notices)} notices` : `${counts.high} high · ${counts.medium} medium · ${counts.low} low`}</span></div>
         <div className="an-card"><span className="an-label">AI visibility</span><span className="an-big">{d.ai ? `${d.ai.share}%` : "–"}</span><span className="an-small">{d.ai ? `named in ${d.ai.mentions} of ${d.ai.answers} AI answers` : "couldn’t check"}</span></div>
       </section>
 
@@ -65,6 +74,13 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
         </aside>
 
         <div className="an-body">
+          {(d.pageStats || d.bots) && (
+            <div className="an-two">
+              {d.pageStats && <PagesChecked stats={d.pageStats} total={d.pagesChecked} />}
+              {d.bots && <BotAccess bots={d.bots} llmsTxt={d.llmsTxt ?? null} />}
+            </div>
+          )}
+
           {d.organic && (
             <section className="an-card an-chart">
               <div><h2>Where your keywords rank today</h2><p className="an-muted">Number of keywords in each Google position range</p></div>
@@ -143,5 +159,46 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
       </section>
       <p className="an-foot">Figures are estimates from Google search data and AI checks run on {new Date(d.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}. © DigitalRyze</p>
     </main>
+  );
+}
+
+// Pages checked, by state: one stacked bar and a legend with counts.
+const STATES = [
+  { key: "healthy", label: "Healthy", color: "#1B8A4B" },
+  { key: "issues", label: "Have issues", color: "#E08A00" },
+  { key: "broken", label: "Broken", color: "#C8372D" },
+  { key: "redirected", label: "Redirected", color: "#1E4FE0" },
+  { key: "blocked", label: "Blocked", color: "#8A9BB5" },
+] as const;
+function PagesChecked({ stats, total }: { stats: NonNullable<AnalysisData["pageStats"]>; total: number }) {
+  const sum = Math.max(1, STATES.reduce((t, x) => t + stats[x.key], 0));
+  return (
+    <section className="an-card an-pages">
+      <div><h2>Pages checked</h2><p className="an-muted">We checked {total} pages of your site, starting from the home page.</p></div>
+      <div className="an-stack" role="img" aria-label={STATES.map((x) => `${x.label}: ${stats[x.key]}`).join(", ")}>
+        {STATES.filter((x) => stats[x.key] > 0).map((x) => <span key={x.key} title={`${x.label}: ${stats[x.key]}`} style={{ width: `${(stats[x.key] / sum) * 100}%`, background: x.color }} />)}
+      </div>
+      <ul className="an-legend">
+        {STATES.map((x) => (
+          <li key={x.key}><span className="an-dot" style={{ background: x.color }} aria-hidden="true" />{x.label}<strong>{stats[x.key]}</strong></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// Which AI and search crawlers robots.txt lets in, and whether llms.txt exists.
+function BotAccess({ bots, llmsTxt }: { bots: NonNullable<AnalysisData["bots"]>; llmsTxt: boolean | null }) {
+  const blocked = bots.filter((b) => b.blocked).length;
+  return (
+    <section className="an-card an-bots">
+      <div><h2>Can AI and Google read your site?</h2><p className="an-muted">{blocked ? `${blocked} of ${bots.length} crawlers are blocked in your robots.txt.` : "Your robots.txt lets every AI and search crawler in."}</p></div>
+      <ul className="an-botlist">
+        {bots.map((b) => (
+          <li key={b.name}><span>{b.label} <span className="an-muted">({b.name})</span></span><span className={b.blocked ? "an-chip is-bad" : "an-chip is-ok"}>{b.blocked ? "✕ Blocked" : "✓ Allowed"}</span></li>
+        ))}
+        {llmsTxt !== null && <li><span>llms.txt <span className="an-muted">(a summary of your site for AI)</span></span><span className={llmsTxt ? "an-chip is-ok" : "an-chip is-warn"}>{llmsTxt ? "✓ Found" : "Not found"}</span></li>}
+      </ul>
+    </section>
   );
 }
