@@ -129,7 +129,7 @@
 .an h2,.an-h{font-size:clamp(28px,3.4vw,40px);line-height:1.2;font-weight:700}
 .an-cta h2{font-size:clamp(28px,3.4vw,40px)}
 .an-cta p{font-size:18px;line-height:1.65}
-.an-card strong,.an-biz-grid strong{font-size:20px;font-weight:800;line-height:1.3}
+.an-biz-grid strong,.an-pages>div>strong,.an-chart>div>strong{font-size:20px;font-weight:800;line-height:1.3}
 .an-name{font-size:24px!important;font-weight:700!important}
 .an-card p,.an-card ul,.an-row,.an-table,.an-botlist,.an-legend,.an-ai-row,.an-lock,.an-lead,.an-ranklist li{font-size:15px;line-height:1.65}
 .an-table th{font-size:13px;font-weight:700}
@@ -141,3 +141,4 @@
 .an-btn{font-size:15px;font-weight:600}
 .an-btn-lg{font-size:16px}
 .an-h::before{width:34px;height:34px;font-size:16px}
+.an-row strong,.an-legend strong{font-size:15px;font-weight:700}
