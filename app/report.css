@@ -165,3 +165,4 @@
 .an-aivis-note{margin:0!important;font-size:13px!important;line-height:1.5!important;color:#C9CCD3!important}
 @media (max-width:640px){.an-aivis{grid-column:1/-1}}
 .an-score svg{width:64px;height:38px;flex:none}.an-score{gap:8px}
+.an-score{flex-direction:column;align-items:flex-start;justify-content:flex-start}.an-score svg{width:72px;height:42px;margin-top:2px}
