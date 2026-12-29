@@ -164,3 +164,4 @@
 .an-aivis-meter span.is-on{background:#FF6B2C}
 .an-aivis-note{margin:0!important;font-size:13px!important;line-height:1.5!important;color:#C9CCD3!important}
 @media (max-width:640px){.an-aivis{grid-column:1/-1}}
+.an-score svg{width:64px;height:38px;flex:none}.an-score{gap:8px}
