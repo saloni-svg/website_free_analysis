@@ -150,3 +150,5 @@
 .an-name{font-size:20px!important}
 .an-big{font-size:34px}
 .an-h::before{width:30px;height:30px;font-size:15px}
+.an-similar{color:#4A5668;font-size:13px;font-weight:400;cursor:help;white-space:nowrap}
+.an-checked{font-size:13px;background:#F8FAFC}

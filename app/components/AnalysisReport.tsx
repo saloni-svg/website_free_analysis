@@ -7,13 +7,18 @@ const SHOWN = 5; // rows shown per list; the full list comes with a call
 const fmt = (n: number) => n.toLocaleString("en");
 const pathOf = (url: string) => { try { const u = new URL(url); return u.pathname === "/" ? "Home page" : u.pathname; } catch { return url; } };
 const band = (s: number) => (s >= 80 ? "Good" : s >= 60 ? "Fair" : "Needs work");
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+// Close variants Google counts as one set of searches: "+2 similar searches" (hover lists them).
+function Similar({ v }: { v?: string[] }) {
+  if (!v?.length) return null;
+  return <span className="an-similar" title={v.join(", ")}> +{v.length} similar search{v.length > 1 ? "es" : ""}</span>;
+}
 const diffLabel = (d: number | null) => (d == null ? "–" : `${d} · ${d < 30 ? "Easy" : d < 60 ? "Medium" : "Hard"}`);
 
 type Tab = "wins" | "gaps" | "issues";
 
 export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisData; name: string | null; cta: string }) {
   const [tab, setTab] = useState<Tab>(d.quickWins.length ? "wins" : d.gaps.length ? "gaps" : "issues");
-  const issues = d.issues.filter((i) => i.severity !== "low");
   const counts = { high: d.issues.filter((i) => i.severity === "high").length, medium: d.issues.filter((i) => i.severity === "medium").length, low: d.issues.filter((i) => i.severity === "low").length };
   const tabs: { key: Tab; label: string; total: number }[] = [
     { key: "wins", label: "Quick wins", total: d.quickWins.length },
@@ -21,8 +26,8 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
     { key: "issues", label: "SEO issues", total: d.issues.length },
   ];
   const rows: { tag: string; tone: "high" | "medium" | "info"; text: React.ReactNode }[] =
-    tab === "wins" ? d.quickWins.map((q) => ({ tag: q.position <= 10 ? "Page 1" : "Page 2", tone: "info", text: <><a href={q.url} target="_blank" rel="noreferrer nofollow">{pathOf(q.url)}</a> is #{q.position} for <strong>“{q.keyword}”</strong> ({fmt(q.volume)} searches a month). {q.tip}</> }))
-    : tab === "gaps" ? d.gaps.map((g) => ({ tag: "Missing", tone: "medium", text: <>{g.competitor} is #{g.position} for <strong>“{g.keyword}”</strong> ({fmt(g.volume)} searches a month). You don’t rank for it yet.</> }))
+    tab === "wins" ? d.quickWins.map((q) => ({ tag: q.position <= 10 ? "Page 1" : "Page 2", tone: "info", text: <><a href={q.url} target="_blank" rel="noreferrer nofollow">{pathOf(q.url)}</a> is #{q.position} for <strong>“{q.keyword}”</strong><Similar v={q.variants} /> ({fmt(q.volume)} searches a month). {q.tip}</> }))
+    : tab === "gaps" ? d.gaps.map((g) => ({ tag: "Missing", tone: "medium", text: <>{g.competitor} is #{g.position} for <strong>“{g.keyword}”</strong><Similar v={g.variants} /> ({fmt(g.volume)} searches a month). You don’t rank for it yet.</> }))
     : d.issues.map((i) => ({ tag: i.severity === "high" ? "High" : i.severity === "medium" ? "Medium" : "Low", tone: i.severity === "high" ? "high" : i.severity === "medium" ? "medium" : "info", text: <><strong>{i.title}.</strong> {i.text} <span className="an-muted">Fix: {i.fix}</span></> }));
   const total = tabs.find((t) => t.key === tab)!.total;
   const tiles = 3 + (d.aiHealth != null ? 1 : 0) + (d.organic ? 2 : d.rankings?.rows.length ? 1 : 0);
@@ -57,13 +62,13 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
         )}
         {d.organic ? (
           <>
-            <div className="an-card"><span className="an-label">Organic traffic / month</span><span className="an-big">{fmt(d.organic.traffic)}</span><span className="an-small">estimated visits from Google</span></div>
+            <div className="an-card"><span className="an-label">Organic traffic / month</span><span className="an-big">{fmt(d.organic.traffic)}</span><span className="an-small">estimated from Google rankings</span></div>
             <div className="an-card"><span className="an-label">Keywords ranking</span><span className="an-big">{fmt(d.organic.keywords)}</span><span className="an-small">in Google’s top 100</span></div>
           </>
         ) : d.rankings?.rows.length ? (
           <div className="an-card"><span className="an-label">Keywords on page 1</span><span className="an-big">{d.rankings.rows.filter((r) => r.position !== null && r.position <= 10).length}</span><span className="an-small">of {d.rankings.rows.length} keywords checked</span></div>
         ) : null}
-        <div className="an-card"><span className="an-label">SEO issues found</span><span className="an-big">{issues.length}</span><span className="an-small">{d.counts ? `${fmt(d.counts.errors)} errors · ${fmt(d.counts.warnings)} warnings · ${fmt(d.counts.notices)} notices` : `${counts.high} high · ${counts.medium} medium · ${counts.low} low`}</span></div>
+        <div className="an-card"><span className="an-label">SEO issues found</span><span className="an-big">{d.issues.length}</span><span className="an-small">kinds of problem · {counts.high} high · {counts.medium} medium · {counts.low} low</span></div>
         <div className="an-card"><span className="an-label">AI visibility</span><span className="an-big">{d.ai ? `${d.ai.share}%` : "–"}</span><span className="an-small">{d.ai ? `named in ${d.ai.mentions} of ${d.ai.answers} AI answers` : "couldn’t check"}</span></div>
       </section>
 
@@ -120,8 +125,9 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
           {rows.slice(0, SHOWN).map((r, i) => (
             <div key={i} className="an-row"><span className={`an-tag is-${r.tone}`}>{r.tag}</span><span>{r.text}</span></div>
           ))}
+          {total <= SHOWN && tab === "wins" && d.checked && rows.length > 0 && <p className="an-row an-muted an-checked">Positions checked on {d.checked.where} on {day(d.checked.date)}.</p>}
           {total > SHOWN && (
-            <div className="an-row an-more"><span className="an-muted">Showing {SHOWN} of {total}. Your full action plan comes with a free call.</span><a href={cta}>See the full list →</a></div>
+            <div className="an-row an-more"><span className="an-muted">{tab === "wins" && d.checked ? `Positions checked on ${d.checked.where} on ${day(d.checked.date)}. ` : ""}Showing {SHOWN} of {total}. Your full action plan comes with a free call.</span><a href={cta}>See the full list →</a></div>
           )}
         </div>
       </section>
@@ -134,7 +140,7 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
               <thead><tr><th scope="col" style={{ width: "46%" }}>Keyword</th><th scope="col" style={{ width: "18%" }} className="r">Your position</th><th scope="col" style={{ width: "18%" }} className="r">Searches / month</th><th scope="col" style={{ width: "18%" }} className="r">Difficulty</th></tr></thead>
               <tbody>
                 {d.keywords.map((k) => (
-                  <tr key={k.keyword}><td>{k.keyword}</td><td className="r">{k.position ? `#${k.position}` : <span className="an-muted">Not ranking</span>}</td><td className="r">{fmt(k.volume)}</td><td className="r">{diffLabel(k.difficulty)}</td></tr>
+                  <tr key={k.keyword}><td>{k.keyword}<Similar v={k.variants} /></td><td className="r">{k.position ? `#${k.position}` : <span className="an-muted">{k.live ? "Below #20" : "Not ranking"}</span>}</td><td className="r">{fmt(k.volume)}</td><td className="r">{diffLabel(k.difficulty)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -213,18 +219,18 @@ function KeywordRankings({ rankings }: { rankings: AnalysisData["rankings"] }) {
       <h2 className="an-h">Keyword rankings</h2>
       {!rows.length ? <div className="an-card"><p className="an-muted">We couldn’t find Google rankings for your site yet.</p></div> : (
         <>
-          <p className="an-muted an-lead">{ranked} of these {rows.length} keywords are in Google’s top 100. {rankings && SOURCE_NOTE[rankings.source]}</p>
+          <p className="an-muted an-lead">{ranked} of these {rows.length} keywords are in Google’s top {rankings?.live ? 20 : 100}. {rankings && (rankings.live && rankings.checked ? `Checked on Google on ${day(rankings.checked)} (desktop).` : SOURCE_NOTE[rankings.source])}</p>
           <div className="an-table-box">
             <table className="an-table">
               <thead><tr><th scope="col">Keyword</th><th scope="col">Ranking page</th><th scope="col" className="r">Searches / month</th>{rankings?.source === "tracking" && <th scope="col" className="r">Change</th>}<th scope="col" className="r">Position</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.keyword}>
-                    <td>{r.keyword}</td>
+                    <td>{r.keyword}<Similar v={r.variants} /></td>
                     <td className="an-url">{r.url ? <a href={r.url} target="_blank" rel="noreferrer nofollow">{pathOf(r.url)}</a> : <span className="an-muted">–</span>}</td>
                     <td className="r">{r.volume ? fmt(r.volume) : <span className="an-muted">–</span>}</td>
                     {rankings?.source === "tracking" && <td className="r">{r.change ? <span className={r.change > 0 ? "an-rank-up" : "an-rank-down"} aria-label={`${r.change > 0 ? "up" : "down"} ${Math.abs(r.change)} places`}>{r.change > 0 ? "▲" : "▼"} {Math.abs(r.change)}</span> : <span className="an-muted">–</span>}</td>}
-                    <td className="r">{r.position !== null ? <span className={r.position <= 10 ? "an-chip is-ok" : "an-chip is-warn"}>#{r.position}</span> : <span className="an-chip is-bad">Not in top 100</span>}</td>
+                    <td className="r">{r.position !== null ? <span className={r.position <= 10 ? "an-chip is-ok" : "an-chip is-warn"}>#{r.position}</span> : <span className="an-chip is-bad">{rankings?.live ? "Not in top 20" : "Not in top 100"}</span>}</td>
                   </tr>
                 ))}
               </tbody>

@@ -37,7 +37,7 @@ export async function emailReport(a: Analysis & { data: AnalysisData; email: str
   const tiles: [string, string][] = [
     ["SEO health score", d.score != null ? `${d.score} / 100` : "–"],
     ["Keywords ranking", d.organic ? d.organic.keywords.toLocaleString("en") : "–"],
-    ["SEO issues found", String(d.issues.filter((i) => i.severity !== "low").length)],
+    ["SEO issues found", String(d.issues.length)],
     ["AI visibility", d.ai ? `${d.ai.share}%` : "–"],
   ];
   const cell = ([k, v]: [string, string]) => `<td width="50%" style="padding:6px"><div style="border:1px solid #E1E6EE;border-radius:10px;padding:14px"><div style="font-size:12px;color:#4A5668;font-weight:600">${k}</div><div style="font-size:26px;font-weight:700;color:#0E1B2C">${esc(v)}</div></div></td>`;
