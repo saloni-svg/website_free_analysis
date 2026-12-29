@@ -30,7 +30,8 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
     : tab === "gaps" ? d.gaps.map((g) => ({ tag: "Missing", tone: "medium", text: <>{g.competitor} is #{g.position} for <strong>“{g.keyword}”</strong><Similar v={g.variants} /> ({fmt(g.volume)} searches a month). You don’t rank for it yet.</> }))
     : d.issues.map((i) => ({ tag: i.severity === "high" ? "High" : i.severity === "medium" ? "Medium" : "Low", tone: i.severity === "high" ? "high" : i.severity === "medium" ? "medium" : "info", text: <><strong>{i.title}.</strong> {i.text} <span className="an-muted">Fix: {i.fix}</span></> }));
   const total = tabs.find((t) => t.key === tab)!.total;
-  const tiles = 3 + (d.aiHealth != null ? 1 : 0) + (d.organic ? 2 : d.rankings?.rows.length ? 1 : 0);
+  // Columns: SEO score, AI visibility (two columns wide), issues, plus the Google tiles.
+  const tiles = 4 + (d.organic ? 2 : d.rankings?.rows.length ? 1 : 0);
   const max = Math.max(1, ...(d.organic?.positions.map((p) => p.count) ?? [1]));
 
   return (
@@ -51,15 +52,7 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
             </svg>
           )}
         </div>
-        {d.aiHealth != null && (
-          <div className="an-card an-score">
-            <div><span className="an-label">AI search health</span><span className="an-big">{d.aiHealth}</span><span className="an-small">can AI read your pages · {band(d.aiHealth)}</span></div>
-            <svg width="96" height="56" viewBox="0 0 96 56" role="img" aria-label={`AI search health ${d.aiHealth} of 100`}>
-              <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#E6EAF2" strokeWidth="10" strokeLinecap="round" />
-              <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#F26B1D" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(d.aiHealth / 100) * 125.7} 126`} />
-            </svg>
-          </div>
-        )}
+        <AiVisibilityTile ai={d.ai} />
         {d.organic ? (
           <>
             <div className="an-card"><span className="an-label">Organic traffic / month</span><span className="an-big">{fmt(d.organic.traffic)}</span><span className="an-small">estimated from Google rankings</span></div>
@@ -69,7 +62,6 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
           <div className="an-card"><span className="an-label">Keywords on page 1</span><span className="an-big">{d.rankings.rows.filter((r) => r.position !== null && r.position <= 10).length}</span><span className="an-small">of {d.rankings.rows.length} keywords checked</span></div>
         ) : null}
         <div className="an-card"><span className="an-label">SEO issues found</span><span className="an-big">{d.issues.length}</span><span className="an-small">kinds of problem · {counts.high} high · {counts.medium} medium · {counts.low} low</span></div>
-        <div className="an-card"><span className="an-label">AI visibility</span><span className="an-big">{d.ai ? `${d.ai.share}%` : "–"}</span><span className="an-small">{d.ai ? `named in ${d.ai.mentions} of ${d.ai.answers} AI answers` : "couldn’t check"}</span></div>
       </section>
 
       <section className="an-sec">
@@ -239,5 +231,30 @@ function KeywordRankings({ rankings }: { rankings: AnalysisData["rankings"] }) {
         </>
       )}
     </section>
+  );
+}
+
+// AI visibility, as the portal's Visibility overview shows it: dark card, Low/Medium/High badge,
+// score out of 100, a 20-step meter and one line on how it compares. Score = share of AI answers
+// that name the business; bands as in the portal (under 30 Low, under 60 Medium, else High).
+function AiVisibilityTile({ ai }: { ai: AnalysisData["ai"] }) {
+  const score = ai ? Math.max(0, Math.min(100, ai.share)) : null;
+  const level = score === null ? "n/a" : score < 30 ? "Low" : score < 60 ? "Medium" : "High";
+  const rivals = (ai?.brands ?? []).filter((b) => !b.you);
+  const ahead = rivals.filter((b) => b.share > (score ?? 0)).length;
+  const note = !ai ? "We couldn’t check AI answers this time"
+    : !ai.mentions ? "Not mentioned in these AI answers yet"
+    : rivals.length ? (ahead === 0 ? "Mentioned more often than your competitors" : `Mentioned less often than ${ahead} of ${rivals.length} competitors`)
+    : score! < 30 ? "Rarely mentioned in AI answers" : score! < 60 ? "Mentioned in some AI answers" : "Often recommended in AI answers";
+  const on = Math.round((score ?? 0) / 5);
+  return (
+    <div className="an-card an-aivis">
+      <div className="an-aivis-head"><span className="an-aivis-title">AI visibility</span><span className="an-aivis-badge">{level}</span></div>
+      <p className="an-aivis-num">{score ?? "–"}<span>/100</span></p>
+      <div className="an-aivis-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score ?? 0} aria-label={`AI visibility: ${score ?? 0} out of 100`}>
+        {Array.from({ length: 20 }, (_, i) => <span key={i} className={i < on ? "is-on" : ""} />)}
+      </div>
+      <p className="an-aivis-note">{note}{ai ? ` · named in ${ai.mentions} of ${ai.answers} answers from ${ai.platforms.join(", ")}` : ""}</p>
+    </div>
   );
 }
