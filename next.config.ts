@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   basePath: "/free-analysis",
+  // digitalryze.com adds a trailing slash to its URLs; don't strip it again, or the two loop.
+  skipTrailingSlashRedirect: true,
   // Old links (already emailed) keep working.
   async redirects() {
     return [

@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import DetailsForm, { isSite } from "./DetailsForm";
+import ReportSent from "./ReportSent";
 
 // The website box. "Start my analysis" opens a popup with the details form; when it's sent,
-// the visitor goes to their report page (it fills in by itself in 1–3 minutes).
+// the visitor is told the report will be emailed in 10 minutes.
 export default function AnalysisForm() {
-  const router = useRouter();
   const [domain, setDomain] = useState("");
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
+  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -39,7 +39,7 @@ export default function AnalysisForm() {
         <div className="fw-modal" role="dialog" aria-modal="true" aria-label="Get your report" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="fw-modal-box">
             <button type="button" className="fw-close" onClick={() => setOpen(false)} aria-label="Close">✕</button>
-            <DetailsForm domain={domain} onDone={(id) => router.push(`/report/${id}`)} />
+            {sent ? <ReportSent /> : <DetailsForm domain={domain} onDone={() => setSent(true)} />}
           </div>
         </div>
       )}
