@@ -10,7 +10,7 @@ import { BASE } from "@/lib/base";
 // One report, opened from the emailed link (the id is the key). The data comes from RyzeIQ.
 // The report is emailed 10 minutes after the form is sent; until then this page only says it's on
 // its way, so a visitor sent here straight after the form doesn't see the report early.
-const HOLD_MS = 9.5 * 60 * 1000;
+const HOLD_MS = 9.5 * 60 * 1000; // the email goes out at 10 minutes
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your website analysis | DigitalRyze", robots: { index: false, follow: false } };
 
