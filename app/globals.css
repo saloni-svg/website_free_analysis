@@ -6,7 +6,7 @@ body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvet
 img{max-width:100%;height:auto}
 
 /* The form section */
-.fw{min-height:100vh;padding:48px 20px 72px;color:#fff;background:var(--hero) url("/hero-gradient.jpg") center top/cover no-repeat;position:relative}
+.fw{min-height:100vh;padding:48px 20px 72px;color:#fff;background:var(--hero) url("https://digitalryze.com/hero-gradient.jpg") center top/cover no-repeat;position:relative}
 .fw::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,9,.1) 0%,rgba(5,5,9,.55) 55%,rgba(5,5,9,.97) 100%);pointer-events:none}
 .fw-inner{position:relative;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:24px;align-items:center;text-align:center}
 .fw-logo{display:inline-flex}

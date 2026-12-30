@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BASE } from "@/lib/base";
 
 // The details form (shown in the popup): name, email, phone, budget and notes for one website.
 // Used on this site's own page and inside the popup on digitalryze.com (/start, in an iframe).
@@ -55,7 +56,7 @@ export default function DetailsForm({ domain: start, onDone }: { domain: string;
     if (!f.budget) return setError("Choose your monthly marketing budget.");
     setBusy(true);
     try {
-      const res = await fetch("/api/start", {
+      const res = await fetch(`${BASE}/api/start`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ domain: cleanSite(f.domain), name: f.name.trim(), email: f.email, phone: `${country.dial} ${num}`, budget: f.budget, notes: f.notes.trim(), consent: true, website_url: f.website_url }),
       });

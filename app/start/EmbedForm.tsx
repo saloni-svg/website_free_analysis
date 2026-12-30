@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import DetailsForm from "../components/DetailsForm";
+import { BASE } from "@/lib/base";
 
 // Inside the popup on digitalryze.com. Tells the page around it how tall it is (so the popup fits)
 // and, once the form is sent, where the report is (the page then opens it). If it isn't in a
@@ -20,7 +21,7 @@ export default function EmbedForm({ domain }: { domain: string }) {
   }, []);
 
   function finished(id: string) {
-    const url = `${window.location.origin}/report/${id}`;
+    const url = `${window.location.origin}${BASE}/report/${id}`;
     if (window.parent === window) { window.location.href = url; return; }
     window.parent.postMessage({ type: "dr-analysis-done", url }, "*");
     setDone(url);

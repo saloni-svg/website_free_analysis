@@ -40,7 +40,8 @@
 
 <script>
 (function () {
-  var APP = "https://digitalryze-analysis.vercel.app";
+  var APP_URL = "https://digitalryze-analysis.vercel.app/free-analysis";
+  var APP = new URL(APP_URL).origin;
   var form = document.getElementById("dra-form");
   var input = document.getElementById("dra-site");
   var error = document.getElementById("dra-error");
@@ -55,7 +56,7 @@
 
   function open(site) {
     frame.style.height = "640px";
-    frame.src = APP + "/start?domain=" + encodeURIComponent(site);
+    frame.src = APP_URL + "/start?domain=" + encodeURIComponent(site);
     modal.hidden = false;
     document.body.style.overflow = "hidden";
   }
@@ -86,7 +87,7 @@
     if (e.data.type === "dr-analysis-height" && e.data.height) {
       frame.style.height = Math.max(300, Math.ceil(e.data.height)) + "px";
     }
-    if (e.data.type === "dr-analysis-done" && typeof e.data.url === "string" && e.data.url.indexOf(APP + "/") === 0) {
+    if (e.data.type === "dr-analysis-done" && typeof e.data.url === "string" && e.data.url.indexOf(APP_URL + "/") === 0) {
       window.location.href = e.data.url;
     }
   });

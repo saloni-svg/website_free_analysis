@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { BASE } from "@/lib/base";
 
 // Shown while the report is being built (checks again every 5 seconds), or when it failed.
 export default function AnalysisWait({ domain, step, failed, email }: { domain: string; step: string | null; failed: string | null; email: string | null }) {
@@ -17,7 +18,7 @@ export default function AnalysisWait({ domain, step, failed, email }: { domain: 
         <>
           <h1>We couldn't finish the analysis of {domain}</h1>
           <p>{failed}</p>
-          <p><a href="/">Try again</a></p>
+          <p><a href={BASE}>Try again</a></p>
         </>
       ) : (
         <>

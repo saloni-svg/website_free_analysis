@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { startAnalysis } from "@/lib/ryzeiq";
+import { BASE } from "@/lib/base";
 
 // The form: checks what was typed and asks RyzeIQ to build the report. When it's ready, RyzeIQ
 // calls /api/done, which emails it.
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
   if (!b.consent) return NextResponse.json({ error: "Tick the box so we can email you the report." }, { status: 400 });
   try {
     const origin = new URL(req.url).origin;
-    const r = await startAnalysis({ domain, name, email, phone, budget, notes, country: typeof b.country === "string" ? b.country : undefined, callback: `${origin}/api/done` });
+    const r = await startAnalysis({ domain, name, email, phone, budget, notes, country: typeof b.country === "string" ? b.country : undefined, callback: `${origin}${BASE}/api/done` });
     return NextResponse.json({ id: r.id });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 400 });

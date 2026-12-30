@@ -187,7 +187,7 @@
 .an-top-sub{color:#737373}
 .an-btn{border-radius:999px;background:linear-gradient(90deg,#4A7DEE,#3450C7);color:#fff!important;font-weight:600;box-shadow:0 6px 18px rgba(66,98,240,.28);text-decoration:none}
 .an-btn:hover{filter:brightness(1.08)}
-.an-hero{position:relative;overflow:hidden;background:#050509 url("/hero-gradient.jpg") center/cover no-repeat;border-radius:20px}
+.an-hero{position:relative;overflow:hidden;background:#050509 url("https://digitalryze.com/hero-gradient.jpg") center/cover no-repeat;border-radius:20px}
 .an-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,9,.15),rgba(5,5,9,.7))}
 .an-hero>*{position:relative}
 .an-hero h1{color:#fff}
@@ -206,7 +206,7 @@
 .an-fill.is-you{background:#4262F0}
 .an-lock{border-color:#D4D4D4;background:#FAFAFA}
 .an-more-box{background:#FAFAFA}
-.an-cta{position:relative;overflow:hidden;background:#050509 url("/hero-gradient.jpg") center/cover no-repeat;border-radius:20px}
+.an-cta{position:relative;overflow:hidden;background:#050509 url("https://digitalryze.com/hero-gradient.jpg") center/cover no-repeat;border-radius:20px}
 .an-cta::before{content:"";position:absolute;inset:0;background:rgba(5,5,9,.55)}
 .an-cta>*{position:relative}
 .an-cta h2{color:#fff}
