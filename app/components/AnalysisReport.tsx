@@ -169,7 +169,6 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
         <div><h2>Want us to fix these for you?</h2><p>Book a free 30-minute call. We’ll walk through this report and give you a 90-day plan for Google and AI search.</p></div>
         <a className="an-btn an-btn-lg" href={cta}>Book my free call</a>
       </section>
-      <p className="an-foot">Figures are estimates from Google search data and AI checks run on {new Date(d.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}. © DigitalRyze</p>
     </main>
   );
 }
