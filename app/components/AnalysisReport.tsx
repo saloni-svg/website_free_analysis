@@ -75,7 +75,6 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
                 <div><strong>Strengths</strong><p>{d.business.strengths}</p></div>
               </div>
             </div>
-            <p className="an-note">Summary written by AI from the website’s own pages.</p>
           </div>
         ) : <div className="an-card"><p className="an-muted">We couldn’t read enough of the website to describe the business.</p></div>}
       </section>
