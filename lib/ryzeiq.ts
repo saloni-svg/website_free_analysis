@@ -19,7 +19,7 @@ export async function getAnalysis(id: string): Promise<Analysis | null> {
   return res.json();
 }
 
-export const bookCallUrl = () => process.env.BOOK_CALL_URL || "https://digitalryze.com";
+export const bookCallUrl = () => process.env.BOOK_CALL_URL || "https://calendly.com/digitalryze/virtual-coffee-with-digitalryze-team";
 export const keyOk = (req: Request) => {
   const key = process.env.ANALYSIS_API_KEY;
   return !!key && req.headers.get("authorization") === `Bearer ${key}`;
