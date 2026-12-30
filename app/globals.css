@@ -60,7 +60,8 @@ img{max-width:100%;height:auto}
 /* /start: the form alone, inside the popup on digitalryze.com */
 .fw-embed{background:transparent;padding:0}
 html:has(.fw-embed),body:has(.fw-embed){background:transparent}
-.fw-done{text-align:center;align-items:center;justify-content:center;min-height:300px;box-sizing:border-box;gap:12px}
+.fw-done{text-align:center;align-items:center;justify-content:center;gap:10px;padding:36px 28px}
+.fw-done h2{padding:0 32px}
 .fw-tick{display:grid;place-items:center;width:56px;height:56px;border-radius:999px;background:#E0EAFC;color:var(--blue)}
 .fw-done p{margin:0;color:var(--muted)}
 
