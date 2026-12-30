@@ -130,11 +130,15 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
             <table className="an-table">
               <thead><tr><th scope="col" style={{ width: "46%" }}>Keyword</th><th scope="col" style={{ width: "18%" }} className="r">Your position</th><th scope="col" style={{ width: "18%" }} className="r">Searches / month</th><th scope="col" style={{ width: "18%" }} className="r">Difficulty</th></tr></thead>
               <tbody>
-                {d.keywords.map((k) => (
+                {d.keywords.slice(0, RANKS_SHOWN).map((k) => (
                   <tr key={k.keyword}><td>{k.keyword}<Similar v={k.variants} /></td><td className="r">{k.position ? `#${k.position}` : <span className="an-muted">{k.live ? "Below #20" : "Not ranking"}</span>}</td><td className="r">{fmt(k.volume)}</td><td className="r">{diffLabel(k.difficulty)}</td></tr>
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="an-card an-more-box">
+            <span className="an-muted">Showing {Math.min(RANKS_SHOWN, d.keywords.length)} of the keywords worth tracking{d.keywords.length > RANKS_SHOWN ? ` (${d.keywords.length} found)` : ""}. See the full list, with how hard each one is to win.</span>
+            <a className="an-btn" href={MORE_KEYWORDS_URL}>See more keywords →</a>
           </div>
         </section>
       )}
