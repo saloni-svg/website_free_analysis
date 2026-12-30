@@ -166,3 +166,12 @@
 @media (max-width:640px){.an-aivis{grid-column:1/-1}}
 .an-score svg{width:64px;height:38px;flex:none}.an-score{gap:8px}
 .an-score{flex-direction:column;align-items:flex-start;justify-content:flex-start}.an-score svg{width:72px;height:42px;margin-top:2px}
+/* AI visibility tile: same size as the other tiles */
+.an-aivis{grid-column:auto;padding:18px;gap:6px;box-shadow:none}
+.an-aivis-title{font-size:14px;font-weight:600;color:#F3F1EC}
+.an-aivis-badge{padding:2px 8px;font-size:10.5px}
+.an-aivis-num{font-size:34px!important;line-height:1.2!important;letter-spacing:-.02em}
+.an-aivis-num span{font-size:12px}
+.an-aivis-meter{gap:2px}
+.an-aivis-meter span{height:10px;border-radius:2px}
+.an-aivis-note{font-size:12px!important}

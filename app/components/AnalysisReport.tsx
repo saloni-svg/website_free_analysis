@@ -30,8 +30,8 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
     : tab === "gaps" ? d.gaps.map((g) => ({ tag: "Missing", tone: "medium", text: <>{g.competitor} is #{g.position} for <strong>“{g.keyword}”</strong><Similar v={g.variants} /> ({fmt(g.volume)} searches a month). You don’t rank for it yet.</> }))
     : d.issues.map((i) => ({ tag: i.severity === "high" ? "High" : i.severity === "medium" ? "Medium" : "Low", tone: i.severity === "high" ? "high" : i.severity === "medium" ? "medium" : "info", text: <><strong>{i.title}.</strong> {i.text} <span className="an-muted">Fix: {i.fix}</span></> }));
   const total = tabs.find((t) => t.key === tab)!.total;
-  // Columns: SEO score, AI visibility (two columns wide), issues, plus the Google tiles.
-  const tiles = 4 + (d.organic ? 2 : d.rankings?.rows.length ? 1 : 0);
+  // Columns: SEO score, AI visibility, issues, plus the Google tiles (all the same size).
+  const tiles = 3 + (d.organic ? 2 : d.rankings?.rows.length ? 1 : 0);
   const max = Math.max(1, ...(d.organic?.positions.map((p) => p.count) ?? [1]));
 
   return (
@@ -39,7 +39,6 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
       <section className="an-hero">
         <span className="an-eyebrow">Website analysis</span>
         <h1>{d.domain}</h1>
-        <p>{name ? `Prepared for ${name}. ` : ""}How the site shows up on Google and in AI answers, and what to fix first.</p>
       </section>
 
       <section className="an-stats" style={{ ["--tiles" as string]: tiles }}>
@@ -254,7 +253,7 @@ function AiVisibilityTile({ ai }: { ai: AnalysisData["ai"] }) {
       <div className="an-aivis-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score ?? 0} aria-label={`AI visibility: ${score ?? 0} out of 100`}>
         {Array.from({ length: 20 }, (_, i) => <span key={i} className={i < on ? "is-on" : ""} />)}
       </div>
-      <p className="an-aivis-note">{note}{ai ? ` · named in ${ai.mentions} of ${ai.answers} answers from ${ai.platforms.join(", ")}` : ""}</p>
+      <p className="an-aivis-note">{note}</p>
     </div>
   );
 }
