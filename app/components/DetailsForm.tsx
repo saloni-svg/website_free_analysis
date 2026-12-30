@@ -78,7 +78,7 @@ export default function DetailsForm({ domain: start, onDone }: { domain: string;
         <p className="fw-for">For <strong>{cleanSite(f.domain)}</strong> <button type="button" className="fw-link" onClick={() => setEditSite(true)}>Change</button></p>
       )}
       <div className="fw-grid">
-        <label className="fw-field fw-full">Name<input ref={nameRef} value={f.name} onChange={set("name")} autoComplete="name" /></label>
+        <label className="fw-field">Name<input ref={nameRef} value={f.name} onChange={set("name")} autoComplete="name" /></label>
         <label className="fw-field">Email<input type="email" value={f.email} onChange={set("email")} autoComplete="email" /></label>
         <div className="fw-field">
           <label htmlFor="fw-phone">Phone</label>
@@ -90,7 +90,7 @@ export default function DetailsForm({ domain: start, onDone }: { domain: string;
               onChange={(e) => setF({ ...f, phone: e.target.value.replace(/[^\d\s()+-]/g, "") })} autoComplete="tel-national" />
           </div>
         </div>
-        <label className="fw-field fw-full">Monthly marketing budget
+        <label className="fw-field">Monthly marketing budget
           <select value={f.budget} onChange={set("budget")}>
             <option value="">Choose…</option>
             {BUDGETS.map((b) => <option key={b} value={b}>{b}</option>)}
