@@ -1,44 +1,72 @@
+/* Matched to digitalryze.com: near-black hero with its colour glow, blue (#4262F0) pill buttons,
+   Inter, the DigitalRYZE logo. */
+:root{--ink:#0A0A0A;--ink-2:#191B1F;--hero:#050509;--blue:#4262F0;--blue-deep:#3450C7;--blue-btn:linear-gradient(90deg,#4A7DEE,#3450C7);--body:#262626;--muted:#737373;--muted-dark:#A3A3A3;--line:#E5E5E5;--off:#FAFAFA;--error:#B42318}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0E1B2C;background:#F4F6FA}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;color:var(--body);background:var(--off);line-height:1.65}
+img{max-width:100%;height:auto}
+
 /* The form section */
-.fw{background:#0E1B2C;color:#fff;min-height:100vh;padding:56px 20px}
-.fw-inner{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:24px;align-items:center;text-align:center}
-.fw-logo{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;font-weight:700;font-size:22px;color:#fff;text-decoration:none}
-.fw-logo span{color:#F26B1D}
-.fw-eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9FB6FF}
-.fw h1{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;font-size:clamp(34px,6vw,56px);line-height:1.05;max-width:860px}
-.fw-lead{margin:0;font-size:18px;line-height:1.55;color:#C9D3E3;max-width:640px}
-.fw-start{width:100%;max-width:820px;background:#fff;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;text-align:left}
-.fw-start input{flex:1 1 280px;height:52px;border:0;border-radius:8px;padding:0 14px;font:inherit;font-size:16px;color:#0E1B2C}
-.fw-start input:focus{outline:2px solid #1E4FE0;outline-offset:0}
-.fw-go{flex:0 1 auto;height:52px;padding:0 28px;border:0;border-radius:8px;background:#F26B1D;color:#fff;font:inherit;font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
-.fw-start .fw-error{flex:1 1 100%;padding:0 6px 4px}
-.fw-details{width:100%;max-width:820px;background:#fff;color:#0E1B2C;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:16px;text-align:left}
-.fw-details h2{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;font-size:28px;text-align:center}
-.fw-for{margin:-6px 0 0;text-align:center;font-size:15px;color:#4A5668}
-.fw-link{background:none;border:0;padding:0;margin-left:6px;color:#1E4FE0;font:inherit;text-decoration:underline;cursor:pointer}
+.fw{min-height:100vh;padding:48px 20px 72px;color:#fff;background:var(--hero) url("/hero-gradient.jpg") center top/cover no-repeat;position:relative}
+.fw::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,9,.1) 0%,rgba(5,5,9,.55) 55%,rgba(5,5,9,.97) 100%);pointer-events:none}
+.fw-inner{position:relative;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:24px;align-items:center;text-align:center}
+.fw-logo{display:inline-flex}
+.fw-logo img{display:block;width:188px;height:auto}
+.fw-eyebrow{display:inline-flex;align-items:center;padding:8px 18px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.06);font-size:14px;color:#E5E5E5}
+.fw h1{margin:0;font-size:clamp(34px,5vw,56px);font-weight:700;line-height:1.1;max-width:900px;letter-spacing:-.01em}
+.fw-lead{margin:0;font-size:18px;line-height:1.65;color:#D4D4D4;max-width:660px}
+
+/* The website box: white field, blue pill button */
+.fw-start{width:100%;max-width:760px;background:#fff;border-radius:999px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;text-align:left;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.fw-start input{flex:1 1 260px;min-width:0;height:52px;border:0;border-radius:999px;padding:0 20px;font:inherit;font-size:16px;color:var(--ink);background:transparent}
+.fw-start input:focus{outline:0}
+.fw-start:focus-within{box-shadow:0 0 0 3px rgba(66,98,240,.45),0 10px 40px rgba(0,0,0,.25)}
+.fw-go,.fw-send{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 30px;border:0;border-radius:999px;background:var(--blue-btn);color:#fff!important;font:inherit;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 6px 20px rgba(66,98,240,.35)}
+.fw-go:hover,.fw-send:hover{filter:brightness(1.08)}
+.fw-send:disabled{opacity:.7;cursor:default}
+.fw-start .fw-error{flex:1 1 100%;margin:0;padding:2px 20px 6px}
+
+/* The details form (in the popup) */
+.fw-details{width:100%;background:#fff;color:var(--body);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:16px;text-align:left}
+.fw-details h2{margin:0;font-size:clamp(22px,2.4vw,28px);font-weight:700;line-height:1.25;color:var(--ink);text-align:center}
+.fw-for{margin:-6px 0 0;text-align:center;font-size:15px;color:var(--muted)}
+.fw-for strong{color:var(--ink)}
+.fw-link{background:none;border:0;padding:0;margin-left:6px;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer}
 .fw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .fw-full{grid-column:1/-1}
-.fw-field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#4A5668}
-.fw-field input,.fw-field select{height:48px;border:1px solid #D5DBE5;border-radius:8px;padding:0 12px;font:inherit;font-size:15px;font-weight:400;color:#0E1B2C;background:#F8FAFC;width:100%}
-.fw-field input:focus,.fw-field select:focus{outline:2px solid #1E4FE0;outline-offset:1px}
+.fw-field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.fw-optional{font-weight:400;color:var(--muted)}
+.fw-field input,.fw-field select,.fw-field textarea{height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:var(--ink);background:var(--off);width:100%}
+.fw-field textarea{height:auto;min-height:88px;padding:12px 14px;resize:vertical;line-height:1.5}
+.fw-field input:focus,.fw-field select:focus,.fw-field textarea:focus{outline:2px solid var(--blue);outline-offset:1px;background:#fff}
 .fw-phone{display:flex;gap:8px}
 .fw-phone select{width:auto;flex:none}
-.fw-legal{margin:0;font-size:12px;line-height:1.55;color:#4A5668;text-align:center}
-.fw-send{align-self:center;height:52px;padding:0 36px;border:0;border-radius:8px;background:#1E4FE0;color:#fff;font:inherit;font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-.fw-send:disabled{opacity:.7;cursor:default}
+.fw-legal{margin:0;font-size:13px;line-height:1.55;color:var(--muted);text-align:center}
+.fw-details .fw-send{align-self:center;padding:0 36px}
 .fw-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.fw-error{margin:0;color:#A3231B;font-size:14px}
-.fw-start .fw-error{color:#FFD2CC}
+/* Errors: dark red, readable on white */
+.fw-error{margin:0;color:var(--error);font-size:14px;font-weight:600}
 .fw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:600px){.fw-grid{grid-template-columns:1fr}.fw-details{padding:20px}.fw-go{flex:1 1 100%}}
-.fw-points{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;font-size:14px;color:#C9D3E3}
-.fw-points li::before{content:"✓ ";color:#9FB6FF}
-/* Type matched to digitalryze.com */
-body{line-height:1.65}
-.fw h1{font-weight:700;line-height:1.05}
-.fw-details h2{font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.2}
-.fw-field{font-size:14px}
-.fw-points{font-size:15px}
-.fw-legal{font-size:13px}
-.fw-details h2{font-size:clamp(24px,2.6vw,30px)}
+.fw-points{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;font-size:15px;color:#D4D4D4}
+.fw-points li::before{content:"✓ ";color:#7FA1FF}
+
+/* Popup */
+.fw-modal{position:fixed;inset:0;z-index:1000;background:rgba(5,5,9,.72);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.fw-modal-box{position:relative;width:100%;max-width:640px;animation:fw-pop .18s ease-out}
+.fw-close{position:absolute;top:14px;right:14px;z-index:1;width:36px;height:36px;border:0;border-radius:999px;background:var(--off);color:var(--ink);font-size:16px;cursor:pointer}
+.fw-close:hover{background:var(--line)}
+@keyframes fw-pop{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.fw-modal-box{animation:none}}
+
+/* /start: the form alone, inside the popup on digitalryze.com */
+.fw-embed{background:transparent;padding:0}
+html:has(.fw-embed),body:has(.fw-embed){background:transparent}
+.fw-done{text-align:center;align-items:center}
+.fw-done p{margin:0;color:var(--muted)}
+
+@media (max-width:600px){
+  .fw-grid{grid-template-columns:1fr}
+  .fw-details{padding:22px 18px}
+  .fw-start{border-radius:20px}
+  .fw-go{flex:1 1 100%}
+  .fw-modal{padding:16px 10px}
+}

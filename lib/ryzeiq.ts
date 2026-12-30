@@ -4,7 +4,7 @@ import type { Analysis } from "./types";
 const base = () => (process.env.RYZEIQ_URL || "https://portal.digitalryze.com").replace(/\/$/, "");
 const headers = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${process.env.ANALYSIS_API_KEY ?? ""}` });
 
-export async function startAnalysis(input: { domain: string; name: string; email: string; phone: string; budget: string; country?: string; callback: string }): Promise<{ id: string; ready: boolean }> {
+export async function startAnalysis(input: { domain: string; name: string; email: string; phone: string; budget: string; notes?: string; country?: string; callback: string }): Promise<{ id: string; ready: boolean }> {
   const res = await fetch(`${base()}/api/analysis`, { method: "POST", headers: headers(), body: JSON.stringify(input), cache: "no-store", signal: AbortSignal.timeout(30_000) });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(res.status === 401 ? "The analysis isn't set up yet." : body.error || "Something went wrong. Try again.");

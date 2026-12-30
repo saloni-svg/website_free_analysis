@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <main className="fw">
       <div className="fw-inner">
-        <a className="fw-logo" href="https://digitalryze.com">Digital<span>RYZE</span></a>
+        <a className="fw-logo" href="https://digitalryze.com"><img src="/dr-logo.png" alt="DigitalRYZE" width={188} height={32} /></a>
         <span className="fw-eyebrow">Free website analysis</span>
         <h1>See how you show up on Google and in AI answers</h1>
         <p className="fw-lead">Enter your website. In about two minutes we email you a report with your SEO score, the keywords you rank for, quick wins and how often ChatGPT and Gemini mention you.</p>

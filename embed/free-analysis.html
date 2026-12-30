@@ -1,0 +1,95 @@
+<!-- ===== DigitalRYZE free website analysis (paste this where the box should appear) ===== -->
+<div class="dra">
+  <form class="dra-box" id="dra-form" novalidate>
+    <input id="dra-site" type="text" inputmode="url" autocomplete="url" placeholder="Enter your website, e.g. yourbusiness.com" aria-label="Your website" />
+    <button type="submit" class="dra-go">START MY ANALYSIS</button>
+  </form>
+  <p class="dra-error" id="dra-error" role="alert" hidden></p>
+</div>
+
+<div class="dra-modal" id="dra-modal" hidden>
+  <div class="dra-modal-box" role="dialog" aria-modal="true" aria-label="Free website analysis">
+    <button type="button" class="dra-close" id="dra-close" aria-label="Close">&#x2715;</button>
+    <iframe id="dra-frame" title="Free website analysis" src="about:blank"></iframe>
+  </div>
+</div>
+
+<style>
+  .dra{font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;max-width:640px;margin:0 auto;width:100%}
+  .dra-box{display:flex;align-items:center;gap:8px;background:#FFFFFF;border-radius:9999px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .dra-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:#0A0A0A;padding:12px 18px}
+  .dra-box input::placeholder{color:#737373}
+  .dra-go{border:0;cursor:pointer;white-space:nowrap;font:inherit;font-size:14px;font-weight:600;letter-spacing:.04em;color:#FFFFFF;background:linear-gradient(90deg,#4A7DEE,#3450C7);border-radius:9999px;padding:14px 26px;transition:filter .15s}
+  .dra-go:hover{filter:brightness(1.08)}
+  .dra-error{margin:10px 4px 0;background:#FFFFFF;color:#B42318;font-weight:600;font-size:14px;border-radius:12px;padding:8px 14px;display:inline-block}
+  .dra-error[hidden]{display:none}
+  .dra-modal{position:fixed;inset:0;z-index:99999;background:rgba(5,5,9,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px}
+  .dra-modal[hidden]{display:none}
+  .dra-modal-box{position:relative;width:100%;max-width:640px;background:#FFFFFF;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:dra-pop .2s ease-out}
+  .dra-modal-box iframe{display:block;width:100%;height:640px;border:0;background:#FFFFFF}
+  .dra-close{position:absolute;top:12px;right:12px;z-index:2;width:36px;height:36px;border:0;border-radius:9999px;background:#F5F5F5;color:#0A0A0A;font-size:16px;cursor:pointer}
+  .dra-close:hover{background:#E5E5E5}
+  @keyframes dra-pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  @media (max-width:560px){
+    .dra-box{flex-direction:column;border-radius:20px;padding:8px}
+    .dra-box input{width:100%;text-align:center}
+    .dra-go{width:100%}
+    .dra-modal{padding:16px 8px}
+  }
+</style>
+
+<script>
+(function () {
+  var APP = "https://digitalryze-analysis.vercel.app";
+  var form = document.getElementById("dra-form");
+  var input = document.getElementById("dra-site");
+  var error = document.getElementById("dra-error");
+  var modal = document.getElementById("dra-modal");
+  var frame = document.getElementById("dra-frame");
+  var closeBtn = document.getElementById("dra-close");
+
+  function clean(v) {
+    return v.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[\/?#]/)[0];
+  }
+  function isSite(v) { return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v); }
+
+  function open(site) {
+    frame.style.height = "640px";
+    frame.src = APP + "/start?domain=" + encodeURIComponent(site);
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function close() {
+    modal.hidden = true;
+    frame.src = "about:blank";
+    document.body.style.overflow = "";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var site = clean(input.value);
+    if (!isSite(site)) {
+      error.textContent = "Please enter a valid website, like yourbusiness.com";
+      error.hidden = false;
+      input.focus();
+      return;
+    }
+    error.hidden = true;
+    open(site);
+  });
+  closeBtn.addEventListener("click", close);
+  modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) close(); });
+
+  window.addEventListener("message", function (e) {
+    if (e.origin !== APP || !e.data || typeof e.data !== "object") return;
+    if (e.data.type === "dr-analysis-height" && e.data.height) {
+      frame.style.height = Math.max(300, Math.ceil(e.data.height)) + "px";
+    }
+    if (e.data.type === "dr-analysis-done" && typeof e.data.url === "string" && e.data.url.indexOf(APP + "/") === 0) {
+      window.location.href = e.data.url;
+    }
+  });
+})();
+</script>
+<!-- ===== end DigitalRYZE free website analysis ===== -->

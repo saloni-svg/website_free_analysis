@@ -176,3 +176,43 @@
 .an-aivis-meter span{height:10px;border-radius:2px}
 .an-aivis-note{font-size:12px!important}
 .an-more-box{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#F8FAFC;padding:14px 18px}.an-more-box .an-muted{flex:1 1 320px;font-size:14px}
+
+/* ===== Matched to digitalryze.com (colours, buttons, logo) ===== */
+.an{background:#FAFAFA;color:#262626}
+.an h1,.an h2,.an-name,.an-big,.an-card strong{color:#0A0A0A}
+.an a{color:#4262F0}
+.an-top{background:#fff;border-bottom:1px solid #E5E5E5}
+.an-logo{display:inline-flex}
+.an-logo img{display:block;width:160px;height:auto}
+.an-top-sub{color:#737373}
+.an-btn{border-radius:999px;background:linear-gradient(90deg,#4A7DEE,#3450C7);color:#fff!important;font-weight:600;box-shadow:0 6px 18px rgba(66,98,240,.28);text-decoration:none}
+.an-btn:hover{filter:brightness(1.08)}
+.an-hero{position:relative;overflow:hidden;background:#050509 url("/hero-gradient.jpg") center/cover no-repeat;border-radius:20px}
+.an-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,9,.15),rgba(5,5,9,.7))}
+.an-hero>*{position:relative}
+.an-hero h1{color:#fff}
+.an-eyebrow{color:#C7D2FE}
+.an-card{border-color:#E5E5E5;border-radius:16px}
+.an-label,.an-small,.an-muted,.an-note,.an-foot{color:#737373}
+.an-h{border-bottom-color:#E5E5E5}
+.an-h::before{background:#0A0A0A}
+.an-tabs button{border-radius:999px;border-color:#E5E5E5;color:#0A0A0A}
+.an-tabs button.is-on{background:#0A0A0A;border-color:#0A0A0A;color:#fff}
+.an-tag.is-info{background:#E0EAFC;color:#3450C7}
+.an-table{border-color:#E5E5E5;border-radius:16px}
+.an-table th{background:#FAFAFA;color:#737373;border-bottom-color:#E5E5E5}
+.an-bar{background:#4262F0}
+.an-tip{background:#E0EAFC;color:#1F2A5C}
+.an-fill.is-you{background:#4262F0}
+.an-lock{border-color:#D4D4D4;background:#FAFAFA}
+.an-more-box{background:#FAFAFA}
+.an-cta{position:relative;overflow:hidden;background:#050509 url("/hero-gradient.jpg") center/cover no-repeat;border-radius:20px}
+.an-cta::before{content:"";position:absolute;inset:0;background:rgba(5,5,9,.55)}
+.an-cta>*{position:relative}
+.an-cta h2{color:#fff}
+.an-cta p{color:#D4D4D4}
+.an-spin{border-color:#E0EAFC;border-top-color:#4262F0}
+/* AI visibility tile: dark like the website, blue accent */
+.an-aivis{background:#0A0A0A;border-color:#0A0A0A}
+.an-aivis-badge{background:#4262F0;color:#fff}
+.an-aivis-meter span.is-on{background:#4A7DEE}

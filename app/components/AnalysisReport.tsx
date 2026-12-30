@@ -47,7 +47,7 @@ export default function AnalysisReport({ data: d, name, cta }: { data: AnalysisD
           {d.score != null && (
             <svg width="96" height="56" viewBox="0 0 96 56" role="img" aria-label={`Score ${d.score} of 100`}>
               <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#E6EAF2" strokeWidth="10" strokeLinecap="round" />
-              <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#1E4FE0" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(d.score / 100) * 125.7} 126`} />
+              <path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="#4262F0" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(d.score / 100) * 125.7} 126`} />
             </svg>
           )}
         </div>
