@@ -216,3 +216,11 @@
 .an-aivis{background:#0A0A0A;border-color:#0A0A0A}
 .an-aivis-badge{background:#4262F0;color:#fff}
 .an-aivis-meter span.is-on{background:#4A7DEE}
+
+/* Report page during the first 10 minutes */
+.an-pending{min-height:calc(100vh - 73px);display:grid;place-items:center;padding:40px 20px;box-sizing:border-box;background:#050509 url("https://digitalryze.com/hero-gradient.jpg") center/cover no-repeat;position:relative}
+.an-pending::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,9,.1) 0%,rgba(5,5,9,.55) 55%,rgba(5,5,9,.97) 100%)}
+.an-pending-box{position:relative;width:100%;max-width:560px;background:#fff;border-radius:20px;padding:36px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.an-pending-box h1{margin:0;font-size:26px;line-height:1.2;letter-spacing:-0.02em;color:#0A0A0A}
+.an-pending-box p{margin:0 0 6px;font-size:16px;line-height:1.55;color:#737373}
+.an-pending-tick{display:grid;place-items:center;width:60px;height:60px;border-radius:9999px;background:#E0EAFC;color:#4262F0}
