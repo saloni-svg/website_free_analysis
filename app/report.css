@@ -175,3 +175,4 @@
 .an-aivis-meter{gap:2px}
 .an-aivis-meter span{height:10px;border-radius:2px}
 .an-aivis-note{font-size:12px!important}
+.an-more-box{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#F8FAFC;padding:14px 18px}.an-more-box .an-muted{flex:1 1 320px;font-size:14px}

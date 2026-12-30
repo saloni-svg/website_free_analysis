@@ -202,6 +202,9 @@ const SOURCE_NOTE: Record<NonNullable<AnalysisData["rankings"]>["source"], strin
   google: "Keywords your site shows up for on Google.",
   saved: "Keywords your site shows up for on Google.",
 };
+// The first few keywords; "See more keywords" goes to digitalryze.com.
+const RANKS_SHOWN = 3;
+const MORE_KEYWORDS_URL = "https://digitalryze.com";
 function KeywordRankings({ rankings }: { rankings: AnalysisData["rankings"] }) {
   const rows = rankings?.rows ?? [];
   const ranked = rows.filter((r) => r.position !== null).length;
@@ -215,7 +218,7 @@ function KeywordRankings({ rankings }: { rankings: AnalysisData["rankings"] }) {
             <table className="an-table">
               <thead><tr><th scope="col">Keyword</th><th scope="col">Ranking page</th><th scope="col" className="r">Searches / month</th>{rankings?.source === "tracking" && <th scope="col" className="r">Change</th>}<th scope="col" className="r">Position</th></tr></thead>
               <tbody>
-                {rows.map((r) => (
+                {rows.slice(0, RANKS_SHOWN).map((r) => (
                   <tr key={r.keyword}>
                     <td>{r.keyword}<Similar v={r.variants} /></td>
                     <td className="an-url">{r.url ? <a href={r.url} target="_blank" rel="noreferrer nofollow">{pathOf(r.url)}</a> : <span className="an-muted">–</span>}</td>
@@ -226,6 +229,10 @@ function KeywordRankings({ rankings }: { rankings: AnalysisData["rankings"] }) {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="an-card an-more-box">
+            <span className="an-muted">Showing {Math.min(RANKS_SHOWN, rows.length)} of your keywords{rows.length > RANKS_SHOWN ? ` (${rows.length} checked)` : ""}. See every keyword your site ranks for, and where it could rank.</span>
+            <a className="an-btn" href={MORE_KEYWORDS_URL}>See more keywords →</a>
           </div>
         </>
       )}
